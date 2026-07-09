@@ -1,9 +1,19 @@
 import { useState } from "react";
+import OTPVerify from "./OTPVerify.jsx";
 
 export default function Signup({ onLogin, onGoLogin }) {
   const [form,    setForm]    = useState({ name: "", email: "", password: "", confirm: "" });
   const [error,   setError]   = useState("");
   const [loading, setLoading] = useState(false);
+  const [step,    setStep]    = useState("details"); // "details" | "otp"
+
+  const getBaseUrl = () => {
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return "http://localhost:5000";
+    }
+    return "https://expense-tracker-6nhi.onrender.com";
+  };
+  const BASE_URL = getBaseUrl();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -16,17 +26,15 @@ export default function Signup({ onLogin, onGoLogin }) {
 
     setLoading(true);
     try {
-      const res = await fetch("https://expense-tracker-6nhi.onrender.com/api/auth/register", {
+      const res = await fetch(`${BASE_URL}/api/auth/send-otp`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ name: form.name, email: form.email, password: form.password }),
+        body:    JSON.stringify({ email: form.email }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Signup failed");
+      if (!res.ok) throw new Error(data.error || "Failed to send verification email");
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user",  JSON.stringify(data.user));
-      onLogin(data.user, data.token);
+      setStep("otp");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -34,12 +42,24 @@ export default function Signup({ onLogin, onGoLogin }) {
     }
   }
 
+  if (step === "otp") {
+    return (
+      <OTPVerify
+        name={form.name}
+        email={form.email}
+        password={form.password}
+        onLogin={onLogin}
+        onBack={() => setStep("details")}
+      />
+    );
+  }
+
   return (
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-brand">
           <span className="auth-brand__icon">💸</span>
-          <h1 className="auth-brand__title">Kharcha</h1>
+          <h1 className="auth-brand__title">Expense Tracker</h1>
           <p className="auth-brand__sub">Track every rupee</p>
         </div>
 
