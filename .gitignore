@@ -1,40 +1,37 @@
 # Dependencies
-node_modules
-frontend/node_modules
-backend/node_modules
+node_modules/
 
-# Environment variables
+# Environment variables (keep the .env.example templates)
 .env
-frontend/.env
-backend/.env
+.env.*
+!.env.example
 
-# Build folders
-dist
-build
-frontend/dist
-backend/dist
+# Build output
+dist/
+build/
 
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
+*.stackdump
 
-# OS files
-.DS_Store
-Thumbs.db
+# Hosting and tooling
+.vercel/
+.firebase/
+coverage/
 
-# IDE/editor files
-.vscode/*
-!.vscode/extensions.json
-.idea
-
-# Misc
-*.local
-
+# Local data and one-off migration files
 Expense.csv
 Users.csv
 migrate.js
+
+# Editors and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.local
