@@ -35,3 +35,7 @@ migrate.js
 .DS_Store
 Thumbs.db
 *.local
+
+# Patches and archives
+*.patch
+*.zip

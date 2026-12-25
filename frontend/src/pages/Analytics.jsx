@@ -6,6 +6,7 @@ import CategoryIcon from "../components/CategoryIcon";
 import Kpi from "../components/Kpi";
 import { CategoryDonut, CategoryLegend, DailyArea, SpendBars, WeekdayBars } from "../components/Charts";
 import BudgetModal from "../components/BudgetModal";
+import Insights from "../components/Insights";
 import { useExpenses } from "../context/ExpensesContext";
 import {
   currentMonthKey,
@@ -64,6 +65,7 @@ export default function Analytics() {
           </div>
         ) : (
           <div className="stack">
+            <Insights />
             <section className="card summary">
               <p className="summary-text">
                 You have spent <strong className="num">{fmtINR(stats.monthSpent)}</strong> in {fmtMonth(currentMonthKey(), true)}

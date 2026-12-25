@@ -171,6 +171,8 @@ app.get("/api/auth/me", requireAuth, (req, res) => {
   res.json({ user: { id: req.user._id, name: req.user.name, email: req.user.email } });
 });
 
+app.post("/api/assistant", requireAuth, require("./assistant"));
+
 app.get("/api/budget", requireAuth, (req, res) => {
   res.json({ monthlyBudget: req.user.monthlyBudget || 0 });
 });

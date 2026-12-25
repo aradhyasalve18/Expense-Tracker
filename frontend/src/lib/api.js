@@ -88,5 +88,6 @@ export const api = {
   deleteExpense: (id) => request(`/api/expenses/${id}`, { method: "DELETE" }),
   getBudget: () => request("/api/budget"),
   setBudget: (monthlyBudget) => request("/api/budget", { method: "PUT", body: { monthlyBudget } }),
+  assistant: (body) => request("/api/assistant", { method: "POST", body }),
   deleteAccountData: () => request("/api/account", { method: "DELETE" }),
 };

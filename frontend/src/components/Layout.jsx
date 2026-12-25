@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { ChartColumn, House, LogOut, Plus, UserRound, Wallet } from "lucide-react";
 import Brand from "./Brand";
 import ExpenseModal from "./ExpenseModal";
+import VoiceAssistant from "./VoiceAssistant";
 import { useAuth } from "../context/AuthContext";
 import { useExpenses } from "../context/ExpensesContext";
 import { useToast } from "./Toast";
@@ -194,6 +195,7 @@ export default function Layout() {
       </nav>
 
       <ExpenseModal />
+      <VoiceAssistant />
     </div>
   );
 }

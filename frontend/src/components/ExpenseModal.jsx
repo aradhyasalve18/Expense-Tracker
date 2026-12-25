@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Modal from "./Modal";
 import CategoryIcon from "./CategoryIcon";
 import { useExpenses } from "../context/ExpensesContext";
 import { useToast } from "./Toast";
+import { predict, train } from "../lib/categorizer";
 import { CATEGORIES, CATEGORY_COLORS, todayISO } from "../lib/utils";
 
 function ExpenseForm({ expense, onClose }) {
@@ -31,21 +32,31 @@ function ExpenseForm({ expense, onClose }) {
     return seen;
   }, [expenses]);
 
+  const model = useMemo(() => train(expenses), [expenses]);
+  const [suggested, setSuggested] = useState(false);
+
+  const autoAmount = useRef("");
+
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
 
   function onNameChange(value) {
+    const match = editing ? null : known.get(value.trim().toLowerCase());
+    const guess = editing || categoryChosen || match ? null : predict(model, value);
+    setSuggested(Boolean(guess));
     setForm((f) => {
       const next = { ...f, name: value };
-      const match = editing ? null : known.get(value.trim().toLowerCase());
-      if (match) {
-        if (!categoryChosen) next.category = match.category;
-        if (!f.amount) next.amount = String(match.amount);
+      if (!editing && !categoryChosen) next.category = match?.category || guess?.category || "Food";
+      // Only fill or clear an amount the app filled itself, never a typed or spoken one.
+      if (!editing && (!f.amount || f.amount === autoAmount.current)) {
+        autoAmount.current = match ? String(match.amount) : "";
+        next.amount = autoAmount.current;
       }
       return next;
     });
   }
 
   function onAmountChange(value) {
+    autoAmount.current = "";
     if (/^\d{0,9}(\.\d{0,2})?$/.test(value)) set("amount")(value);
   }
 
@@ -134,7 +145,7 @@ function ExpenseForm({ expense, onClose }) {
 
           <div className="field">
             <span className="field-label" id="exp-category-label">
-              Category
+              Category{suggested && !categoryChosen ? " (suggested)" : ""}
             </span>
             <div className="chips" role="radiogroup" aria-labelledby="exp-category-label">
               {CATEGORIES.map((c) => (
