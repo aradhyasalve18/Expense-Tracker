@@ -58,14 +58,14 @@ export function interpret(transcript, expenses, now = new Date()) {
     return { type: "edit", matches: findExpenses(expenses, m[2]), changes };
   }
 
-  const summary = /\b(analysis|analyse|analyze|summary|summarise|summarize|breakdown|spendings)\b/.test(text);
+  const summary = /\b(analysis|analyse|analyze|summary|summarise|summarize|breakdown|spendings)\b|\b(where|what)\b.*\bmost\b/.test(text);
   if (summary || /\b(how much|total)\b/.test(text)) {
     let period = parsePeriod(text, now);
     if (period === "unclear") return { type: "unknown" };
     // An analysis with no period means this month; a total means everything.
     if (!period && summary) period = { ...parsePeriod("this month", now), rest: text };
     let list = expenses;
-    const rest = (period?.rest ?? text).replace(/\b(total|in|on|from|between|so far|all time)\b/g, " ");
+    const rest = (period?.rest ?? text).replace(/\b(most|where|total|in|on|from|between|so far|all time)\b/g, " ");
     const category = CATS.find((c) => words(rest).includes(c));
     if (category) list = list.filter((e) => e.category === cap(category));
     else if (!summary && words(rest).some((w) => !FILLER.has(w))) list = findExpenses(list, rest);

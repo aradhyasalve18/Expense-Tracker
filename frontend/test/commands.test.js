@@ -35,3 +35,8 @@ test("totals work for different periods", () => {
   assert.equal(run("summary of the last 3 days").sum, 120);
   assert.equal(run("total in 2025 weekend").type, "unknown");
 });
+
+test("where did I spend most", () => {
+  const result = run("where did i spent most in");
+  assert.deepEqual([result.type, result.byCategory.Entertainment], ["total", 350]);
+});

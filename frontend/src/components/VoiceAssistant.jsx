@@ -155,7 +155,8 @@ export default function VoiceAssistant() {
       return offer(cmd.matches, `Change to ${Object.values(cmd.changes).join(", ")} for`, ({ id, name, amount, category, date }) =>
         updateExpense(id, { name, amount, category, date, ...cmd.changes }));
     if (cmd.type === "budget") return ask(`Set monthly budget to ${fmtINR(cmd.amount)}?`, () => setBudget(cmd.amount));
-    if (cmd.type === "total") return setReply([`${fmtINR(cmd.sum)} across ${cmd.count} expense(s)${cmd.label ? ` (${cmd.label})` : ""}. (${source})`], { bars: cmd.byCategory || breakdown(cmd.label) });
+    const top = Object.entries(cmd.byCategory || {}).sort((a, b) => b[1] - a[1])[0];
+    if (cmd.type === "total") return setReply([...(top ? [`Most spent on ${top[0]}: ${fmtINR(top[1])}.`] : []), `${fmtINR(cmd.sum)} across ${cmd.count} expense(s)${cmd.label ? ` (${cmd.label})` : ""}. (${source})`], { bars: cmd.byCategory || breakdown(cmd.label) });
     const found = cmd.matches.slice(0, 5).map(describe);
     setReply(found.length ? found : ["I could not find that expense."]);
   };
@@ -226,7 +227,6 @@ export default function VoiceAssistant() {
           <strong role="status">{busy ? "Processing…" : on ? "Listening…" : "Mic is off"}</strong>{" "}
           <button type="button" className="btn" aria-label="Close chat" onClick={() => setOpen(false)} style={{ float: "right" }}><X size={16} /></button>
           <div style={{ maxHeight: "40vh", overflowY: "auto" }}>
-            {!chat.length && <p>Try “75 for ticket to Lonavala” or “how much did I spend this month?”</p>}
             {chat.map((m, i) => (
               <div key={i} style={{ whiteSpace: "pre-line", textAlign: m.from === "you" ? "right" : "left", margin: "8px 0" }}>
                 {m.from === "you" ? <em>{m.text}</em> : m.text}
@@ -245,7 +245,7 @@ export default function VoiceAssistant() {
               <button type="button" className="btn" onClick={() => handler.current("no")}>Cancel</button>
             </p>
           )}
-          <input aria-label="Type a command" placeholder="Or type here" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} style={{ width: "100%", padding: 10 }} />
+          <input aria-label="Type a command" placeholder="Type or speak your query" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} style={{ width: "100%", padding: 10 }} />
         </div>
       )}
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

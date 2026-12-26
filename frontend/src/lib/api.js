@@ -88,6 +88,16 @@ export const api = {
   deleteExpense: (id) => request(`/api/expenses/${id}`, { method: "DELETE" }),
   getBudget: () => request("/api/budget"),
   setBudget: (monthlyBudget) => request("/api/budget", { method: "PUT", body: { monthlyBudget } }),
-  assistant: (body) => request("/api/assistant", { method: "POST", body }),
+  // The host sometimes rejects a request with "too many requests", so try once more.
+  assistant: async (body) => {
+    const call = () => request("/api/assistant", { method: "POST", body });
+    try {
+      return await call();
+    } catch (err) {
+      if (err.status !== 0) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return call();
+    }
+  },
   deleteAccountData: () => request("/api/account", { method: "DELETE" }),
 };
